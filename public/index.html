@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3교시 12월 회비 정산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동기회 공지처럼 친근하고 또렷하게 — "똑똑, 12월 정산하러 왔어요"
+   IDEA: 11월 '동기회비 납부 안내' 공지 포스터를 그대로 이어 받은 개인별 정산 카드
+   PICTURE: 흰 카드의 거대한 금액 + 남색 계좌 카드 + 모임 일정표(내 참석 기록)
+   COLOUR and TYPE: 연회색 #f1f3f8, 블루 #2347f5, 남색 #0f1828, 주황 #ff7a2f / Noto Sans KR 900 제목, IBM Plex Sans KR 본문
+   LAYOUT: 모바일 포스터 한 줄(최대 600px), 총무 화면만 넓게 아래에 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f3f8,#0b111c);--card:light-dark(#fff,#151d2b);--ink:light-dark(#0f1828,#eef1f7);--soft:light-dark(#5b6475,#9aa4b6);
+--faint:light-dark(#a3aab8,#5d6678);--line:light-dark(#d9dde6,#263045);--rule:light-dark(#0f1828,#eef1f7);
+--blue:#2347f5;--bluet:light-dark(#e3e8fd,#1b2550);--navy:light-dark(#0f1828,#050a14);--orange:#ff7a2f;--chip:light-dark(#e4e7ee,#222b3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.H{font-family:"Noto Sans KR",sans-serif;font-weight:900;letter-spacing:-.03em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:600px;margin:0 auto;padding:clamp(24px,6vw,48px) 20px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid var(--rule);padding-bottom:12px}
+.brand{color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.08em}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;font-weight:700;font-size:14px;padding:5px 14px;white-space:nowrap}
+.pill.dark{background:var(--navy);color:#fff}
+.pill.blue{background:var(--blue);color:#fff}
+.pill.tint{background:var(--bluet);color:var(--blue)}
+.pill.gray{background:var(--chip);color:var(--faint)}
+h1{font-size:clamp(40px,11vw,64px);line-height:1.08;margin:14px 0 12px}
+.lead{font-size:clamp(15px,4vw,18px);font-weight:300;margin:0 0 22px}
+.card{background:var(--card);border-radius:22px;padding:clamp(20px,5vw,30px);margin-bottom:14px}
+.card h2,.sec h2{font-size:clamp(22px,6vw,28px);margin:0 0 14px;line-height:1.2}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.names button{min-height:46px;border:0;background:var(--chip);border-radius:99px;cursor:pointer;font-weight:500;position:relative}
+.names button:hover{background:var(--bluet);color:var(--blue)}
+.names button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.names button i{position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:50%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:14px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.empty{color:var(--soft);font-size:15px}
+.who{font-size:20px;font-weight:700;margin:0}
+.amount{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.amount .v{font-size:clamp(52px,15vw,84px);line-height:1;color:var(--blue);margin:4px 0 2px}
+.amount .v.get{color:var(--orange)}.amount .v.zero{color:var(--faint)}
+.months{display:flex;gap:6px;flex-wrap:wrap}
+.months .pill{font-size:15px;padding:8px 16px}
+.months .gray{opacity:.8}
+.note{display:flex;gap:8px;align-items:flex-start;background:var(--bluet);color:var(--blue);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;margin-top:18px}
+.note.or{background:color-mix(in srgb,var(--orange) 16%,transparent);color:light-dark(#c4520f,#ffa56e)}
+.lines{margin-top:16px;border-top:2px solid var(--rule)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.ln small{display:block;color:var(--soft);font-size:13px}
+.ln .a{font-weight:700;text-align:right}
+.ln .a.p{color:var(--blue)}.ln .a.m{color:var(--orange)}
+.ln.t{border-bottom:0;font-weight:700;font-size:18px}
+.toggle{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;cursor:pointer}
+.toggle input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--blue)}
+.acct{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(22px,5vw,30px);margin-bottom:14px}
+.acct .row{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c5cbd8;font-size:15px}
+.acct .big{font-size:clamp(34px,10vw,56px);line-height:1.15;margin:10px 0 12px;color:#fff}
+.acct .meta{color:#aab2c2;font-size:15px}.acct .meta b{color:#fff}
+.acct label{display:block;font-size:13px;color:#aab2c2;margin-top:10px}
+.acct input,.acct select{margin-top:4px;border-color:#2e3a52;background:#18223a;color:#fff}
+.acct select option{color:#000}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:440px){.g2{grid-template-columns:minmax(0,1fr)}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:99px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn.line{background:transparent;border:1.5px solid currentColor;color:inherit}
+.btn:disabled{opacity:.45}
+.msg{font-size:14px;margin-top:10px;color:#aab2c2}
+.msg.ok{color:#7ee2b0}.msg.err{color:#ff9a9a}
+.msg textarea{display:block;width:100%;min-height:130px;margin-top:6px;border-radius:12px;padding:10px;font:13px/1.5 "IBM Plex Sans KR",sans-serif;background:#18223a;color:#fff;border:1px solid #2e3a52}
+.sec{margin-top:30px}
+.sec .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2.5px solid var(--rule);padding-bottom:8px}
+.sec .hd span{font-size:14px;color:var(--soft)}
+.sch{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px 4px;border-bottom:1.5px solid var(--line)}
+.sch .w{font-size:14px;font-weight:700;color:var(--blue)}
+.sch .d{font-size:clamp(17px,5vw,22px);font-weight:700}
+.sch.past .w,.sch.past .d{color:var(--faint)}
+.sch .pill{font-size:13px;padding:5px 12px}
+.sch.fin{background:var(--orange);border-radius:16px;border:0;margin-top:10px;padding:16px 14px;color:#111}
+.sch.fin .w{color:#111}
+.rule{font-size:14px;color:var(--soft);margin-top:18px}
+.rule summary{cursor:pointer;color:var(--ink);font-weight:500}
+.rule li{margin:3px 0}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1.5px solid var(--line);margin-top:28px;padding-top:14px;font-size:13px;color:var(--soft)}
+footer b{color:var(--ink);letter-spacing:.04em}
+/* 총무 화면 */
+#admin{max-width:1100px;margin:0 auto;padding:0 20px 48px}
+#admin .card{padding:clamp(18px,3vw,28px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--bg);border-radius:14px;padding:14px 16px}
+.kpis small{color:var(--soft);font-size:13px}.kpis b{display:block;font-size:24px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.set label{font-size:13px;color:var(--soft)}.set input,.set select{margin-top:3px;color:var(--ink)}
+.amsg{font-size:14px;margin-top:8px;color:var(--soft)}.amsg.ok{color:#0a8a5a}.amsg.err{color:#d23a3a}
+.amsg textarea{display:block;width:100%;min-height:120px;margin-top:6px;border-radius:12px;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:13px/1.5 "IBM Plex Sans KR",sans-serif}
+.scroll{overflow-x:auto;margin-top:16px}
+table.adm{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+table.adm th{text-align:left;font-size:13px;color:var(--soft);font-weight:500;border-bottom:2px solid var(--rule);padding:8px 6px}
+table.adm td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+table.adm td.n{text-align:right;font-weight:700}
+table.adm .p{color:var(--blue)}table.adm .m{color:var(--orange)}
+table.adm tr.done td{opacity:.45}
+table.adm button{min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
+table.adm input,table.adm select{min-height:38px;padding:6px 10px;font-size:14px}
+table.adm .toggle{margin:0;font-size:13px}
+@media(prefers-reduced-motion:no-preference){#res>*{animation:up .25s ease}@keyframes up{from{opacity:0;transform:translateY(6px)}}}
+.linkbtn{background:none;border:0;padding:0;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:13px;min-height:0}
+.mode{font-size:12px;color:var(--faint);margin-top:6px}
+.authmsg{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--bluet);color:var(--blue);font-size:14px;font-weight:500;line-height:1.5}
+.authmsg.err{background:light-dark(#fdeaea,#3a1b1b);color:light-dark(#b42323,#ff9a9a)}
+.authmsg a{color:inherit;font-weight:700}
+</style>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">KAIST AIC 50기</span><span class="pill dark">12월 정산</span></div>
+  <h1 class="H">12월 회비 정산</h1>
+  <p class="lead">똑똑, 12월 회비 정산하러 왔어요!<br>이름을 누르면 10·11월 미참 환급까지 반영한 금액이 바로 나와요.</p>
+
+  <section class="card">
+    <h2 class="H">내 이름 찾기</h2>
+    <input id="q" type="search" placeholder="이름 검색" autocomplete="off" aria-label="이름 검색">
+    <div class="names" id="names"></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>입금할 돈 있음</span><span><i style="background:var(--orange)"></i>돌려받을 돈 있음</span><span><i style="background:var(--faint)"></i>주고받을 돈 없음</span></div>
+  </section>
+
+  <div id="res" aria-live="polite"></div>
+
+  <section class="sec" id="sched"></section>
+
+  <details class="rule"><summary>계산 기준</summary><ul>
+    <li>월 회비 5만원 = 전체 모임 2회 × 2.5만원</li>
+    <li>회비를 낸 달에 빠진 모임은 1회당 2.5만원 환급</li>
+    <li>회비를 안 낸 달에 참석한 모임은 1회당 2.5만원 납부</li>
+    <li>환급액은 12월 회비에서 먼저 빼고, 남는 금액만 주고받아요</li>
+  </ul></details>
+
+  <footer><span>문의는 동기 단톡방으로 · <button class="linkbtn" id="adminBtn">총무 로그인</button></span><b>KAIST AIC 50기 동기회</b></footer>
+  <div class="authmsg" id="authmsg" role="status" hidden></div>
+  <div class="mode" id="mode"></div>
+</div>
+<div id="admin" hidden></div>
+<noscript>이 페이지는 JavaScript가 필요해요.</noscript>
+</body>
+</html>

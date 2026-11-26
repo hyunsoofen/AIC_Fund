@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// 3교시 12월 회비 정산 — Firestore 보안 규칙
+// ▶ 아래 ADMIN_EMAILS 에 총무의 Google 계정 이메일을 넣으세요. (여러 명이면 쉼표로 추가)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['p.hyunsoo@gmail.com'];
+    }
+
+    // 회원이 제출하는 환급 계좌: 형식이 맞는 것만 저장
+    function validAccount(d) {
+      return d.keys().hasOnly(['memberId', 'bank', 'number', 'holder', 'skip', 'at'])
+        && d.memberId is string && d.memberId.matches('^m[0-9]{2}$')
+        && d.bank is string && d.bank.size() > 0 && d.bank.size() <= 20
+        && d.number is string && d.number.matches('^[0-9-]{8,30}$')
+        && d.holder is string && d.holder.size() > 0 && d.holder.size() <= 20
+        && d.skip is bool
+        && d.at == request.time;
+    }
+
+    // 12월 회비 금액·입금 계좌: 누구나 읽기, 총무만 수정
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 환급 계좌: 기기(익명 로그인)마다 문서 1개. 본인과 총무만 읽기
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && validAccount(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 총무 장부(직접 입력한 계좌, 송금/입금 완료 체크): 총무만
+    match /ledger/{memberId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
