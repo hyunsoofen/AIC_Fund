@@ -26,6 +26,8 @@ const AUTH_ERR = {
   "auth/internal-error": "로그인 중 오류가 났어요. 크롬이나 사파리에서 다시 열어 주세요.",
   "auth/web-storage-unsupported": "이 브라우저 설정에서는 로그인이 안 돼요. 크롬이나 사파리로 열어 주세요.",
   "auth/invalid-api-key": "firebase-config.js의 apiKey가 올바르지 않아요.",
+  "auth/configuration-not-found": "Firebase 로그인 기능이 아직 켜져 있지 않아요. Firebase 콘솔 → Authentication → 시작하기 → 로그인 방법에서 Google(지원 이메일 선택)과 익명을 사용 설정해 주세요.",
+  "auth/admin-restricted-operation": "익명 로그인이 꺼져 있어요. Firebase 콘솔 → Authentication → 로그인 방법에서 익명을 사용 설정해 주세요.",
 };
 const authErrText = (err) => AUTH_ERR[err?.code] || `로그인하지 못했어요 (${err?.code || err?.message || "알 수 없는 오류"})`;
 
